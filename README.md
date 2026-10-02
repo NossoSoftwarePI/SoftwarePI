@@ -1,2 +1,3 @@
 # SoftwarePI
-nosso app do projeto integrador
+Repositório do grupo de Andrey, Luca, Adrian e Lucas para o Projeto da disciplina Projeto Integrador
+
