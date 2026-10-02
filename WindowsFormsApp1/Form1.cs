@@ -21,5 +21,20 @@ namespace WindowsFormsApp1
         {
             Close();
         }
+
+        private void guna2Button2_Click(object sender, EventArgs e)
+        {
+            // Instancia e abre o Form2
+            Form2 form2 = new Form2();
+            form2.Show();
+
+            // Esconde o Form1 (tela de login)
+            this.Hide();
+        }
+
+        private void guna2Panel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }
