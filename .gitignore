@@ -5,3 +5,12 @@
 *.user
 *.userosscache
 *.sln.docstates
+
+# chave de criptografia e outros segredos locais (nunca no Git)
+.env
+
+# arquivos locais que não vão para o repositório
+graphify-out/
+*.docx
+*.pptx
+*.svg

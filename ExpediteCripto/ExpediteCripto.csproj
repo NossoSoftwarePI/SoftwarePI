@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Ferramenta de linha de comando para a demonstração da criptografia.
+       Usa exatamente o mesmo código do aplicativo (CryptoService e ChaveCripto). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>ExpediteCripto</RootNamespace>
+    <AssemblyName>ExpediteCripto</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\WindowsFormsApp1\Security\ChaveCripto.cs" Link="Compartilhado\ChaveCripto.cs" />
+    <Compile Include="..\WindowsFormsApp1\Security\CryptoService.cs" Link="Compartilhado\CryptoService.cs" />
+  </ItemGroup>
+
+</Project>

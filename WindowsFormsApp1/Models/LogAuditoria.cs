@@ -9,6 +9,7 @@ namespace WindowsFormsApp1.Models
         public const string EditarDemanda = "editar_demanda";
         public const string AlterarStatus = "alterar_status";
         public const string ExcluirDemanda = "excluir_demanda";
+        public const string CriarFuncionario = "criar_funcionario";
 
         private const int TamanhoMaximoDescricao = 255;
 
