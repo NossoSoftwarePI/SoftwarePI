@@ -8,26 +8,44 @@ Central de demandas da Expedite: funcionários registram e acompanham demandas d
 
 Requisitos: Windows, Visual Studio com .NET Framework 4.7.2 e MySQL 8.0.16 ou superior.
 
-1. Com um usuário administrador do MySQL, execute em ordem:
+1. **Banco de dados.** Com um usuário administrador do MySQL, execute em ordem:
    - `database/01_criar_banco.sql`
    - `database/02_usuario_app.sql`, depois de trocar `troque_esta_senha` por uma senha forte (não faça commit dela)
    - `database/03_triggers.sql` (usa `delimiter`; se der erro, rode pelo cliente `mysql` em linha de comando)
-2. Abra `WindowsFormsApp1/WindowsFormsApp1.slnx` e compile. Os pacotes NuGet são restaurados sozinhos.
-3. Gere a chave de criptografia:
+2. **Senha do banco.** No PowerShell, grave a senha escolhida no passo 1 numa variável de ambiente:
 
-   ```bash
-   ExpediteCripto/bin/Debug/net472/ExpediteCripto.exe gerar-chave
    ```
-
-4. Defina a senha do banco e a chave, e reabra o Visual Studio:
-
-   ```bash
    setx EXPEDITE_DB_SENHA "a-senha-do-passo-1"
-   setx EXPEDITE_CHAVE_CRIPTO "a-chave-do-passo-3"
    ```
 
-   A chave também pode ficar num arquivo `.env` na raiz (modelo em `.env.example`). O `.env` está no `.gitignore`.
-5. Execute o `WindowsFormsApp1`. Servidor, porta, banco e tempo de sessão ficam em `WindowsFormsApp1/App.config`.
+   O `setx` só vale para programas abertos depois dele: feche e abra de novo o Visual Studio.
+3. **Compilação.** Abra `WindowsFormsApp1/WindowsFormsApp1.slnx` e compile a solução (Ctrl+Shift+B). Os pacotes NuGet são restaurados sozinhos e os dois projetos, `WindowsFormsApp1` e `ExpediteCripto`, são compilados.
+4. **Chave de criptografia.** Na pasta raiz do repositório, gere a chave:
+
+   ```
+   .\ExpediteCripto\bin\Debug\net472\ExpediteCripto.exe gerar-chave
+   ```
+
+   Crie um arquivo `.env` na raiz (use o `.env.example` como modelo) e cole nele a linha `EXPEDITE_CHAVE_CRIPTO=...` que o comando mostrou. Como alternativa, use `setx EXPEDITE_CHAVE_CRIPTO "..."`. O `.env` está no `.gitignore` e nunca deve ir para o Git. Sem a chave, o login funciona, mas o cadastro de funcionários mostra "A chave de criptografia não está configurada".
+5. **Execução.** Defina `WindowsFormsApp1` como projeto de inicialização e aperte F5. Servidor, porta, banco, usuário e tempo de sessão ficam em `WindowsFormsApp1/App.config`.
+
+## Como usar
+
+**Entrar.** Informe e-mail e senha de um dos usuários de teste abaixo. Depois de 5 senhas erradas seguidas, a conta fica bloqueada por 1 minuto.
+
+**Tela principal.** Mostra as demandas do seu setor. Um administrador vê as demandas de todos os setores, com a coluna Setor.
+- **Nova Demanda:** abre o formulário com assunto, descrição, dados do cliente (nome, e-mail, telefone com DDD), orçamento e prazo. Toda demanda nova entra como **Na Fila**, e o prazo não pode estar no passado.
+- **Editar Demanda:** selecione uma linha da tabela e clique no botão. Na edição dá para mudar os dados, o status ou excluir a demanda.
+- **Atualizar:** recarrega a tabela com o que está no banco.
+- **Novo Funcionário:** só aparece para administradores. Cadastra nome, e-mail, cargo, setor, perfil e senha.
+- **Sair:** encerra a sessão e volta para o login.
+
+**Status das demandas.** O caminho é Na Fila → Em Progresso → Concluída. Não dá para pular de Na Fila direto para Concluída nem voltar de Concluída para Na Fila sem passar por Em Progresso. Cada mudança fica gravada no histórico de status.
+
+**Regras de acesso.**
+- Funcionários só criam, editam e excluem demandas do próprio setor; só administradores mudam uma demanda de setor.
+- Demandas excluídas somem da tabela, mas continuam no banco, marcadas como excluídas.
+- Depois de 15 minutos sem uso, o programa fecha as janelas abertas e volta para o login. Para demonstrar, mude `SessaoMinutosInatividade` para `1` no `App.config`.
 
 ## Usuários de teste
 
@@ -67,7 +85,13 @@ Ao cadastrar um funcionário, o aplicativo transforma a senha **antes** de envi�
 **Demonstração:**
 1. Entre como `mateus.orsoni@expedite.local` e cadastre um funcionário em **Novo Funcionário**.
 2. No MySQL, rode `select * from expedite.funcionarios;` e mostre que `senha_hash` e `senha_cifrada` estão ilegíveis.
-3. Decifre com `ExpediteCripto.exe decifrar "v1.valor-da-senha_cifrada" email@do.funcionario`. Trocando um caractere do valor, a decifragem é recusada.
+3. Copie o valor de `senha_cifrada` e decifre, na raiz do repositório:
+
+   ```
+   .\ExpediteCripto\bin\Debug\net472\ExpediteCripto.exe decifrar "v1.valor-da-senha_cifrada" email@do.funcionario
+   ```
+
+   A senha original aparece. Trocando um caractere do valor ou usando outro e-mail, a decifragem é recusada.
 
 Em um sistema real, só o hash seria guardado: a cifra reversível existe aqui apenas para demonstrar o AES.
 
@@ -88,7 +112,6 @@ Em um sistema real, só o hash seria guardado: a cifra reversível existe aqui a
 | Perda de dados | Demandas excluídas só são marcadas, nunca apagadas |
 
 ## Riscos conhecidos
-
 
 - **Acesso direto ao banco:** todos os computadores usam o mesmo usuário do MySQL, com a senha em variável de ambiente. Quem usar essa credencial fora do aplicativo consegue ignorar as regras de setor, de perfil e de auditoria. A correção exigiria um servidor de aplicação entre o aplicativo e o banco.
 - **Senha reversível:** quem tiver a chave e o banco decifra as senhas cadastradas pelo aplicativo.
