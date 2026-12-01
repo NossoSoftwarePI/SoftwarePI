@@ -9,7 +9,6 @@ namespace ExpediteCripto
     /// Ferramenta da demonstração. A DESCRIPTOGRAFIA da senha só é usada aqui: o aplicativo cifra,
     /// mas nenhuma tela decifra. CryptoService.Decifrar é compilado nos dois projetos, porque eles
     /// compartilham o mesmo arquivo. Ela lê a mesma chave do aplicativo (variável de ambiente ou .env).
-    /// </summary>
     internal static class Program
     {
         private static int Main(string[] args)
