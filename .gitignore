@@ -10,7 +10,6 @@
 .env
 
 # arquivos locais que não vão para o repositório
-graphify-out/
 *.docx
 *.pptx
 *.svg
