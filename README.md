@@ -194,7 +194,7 @@ O sistema procura o MySQL no próprio computador, na porta `3306`. Se o seu MySQ
 | O que aparece | O que fazer |
 |---|---|
 | `O termo '...mysql.exe' não é reconhecido` | O caminho do MySQL está errado. Refaça a linha do `$mysql` (passo 4.2) com o nome da pasta que aparece no `dir "C:\Program Files\MySQL"`. |
-| `Failed to open file 'database/...', error: 2` | O PowerShell não está na raiz do projeto. Abra-o de novo como no passo 3 e confira com `dir`. |
+| `Failed to open file 'database\...', error: 2` | O PowerShell não está na raiz do projeto. Abra-o de novo como no passo 3 e confira com `dir`. |
 | `ERROR 1045 ... Access denied for user 'root'` | A senha do `root` está errada. Use a senha criada na instalação do MySQL. |
 | `ERROR 2003 ... Can't connect to MySQL server` | O MySQL está parado. Pesquise **Serviços** no menu Iniciar, procure o serviço que começa com **MySQL**, clique com o botão direito e escolha **Iniciar**. |
 | `Can't create database 'expedite'; database exists` | O banco já foi criado antes. Para recriar do zero, abra o `01_criar_banco.sql`, apague o `--` do começo da linha `drop database if exists expedite;`, salve e rode os três scripts de novo. **Isso apaga todos os dados do sistema.** |
