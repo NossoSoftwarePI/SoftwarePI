@@ -113,6 +113,7 @@ Em um sistema real, só o hash seria guardado: a cifra reversível existe aqui a
 
 ## Riscos conhecidos
 
+
 - **Acesso direto ao banco:** todos os computadores usam o mesmo usuário do MySQL, com a senha em variável de ambiente. Quem usar essa credencial fora do aplicativo consegue ignorar as regras de setor, de perfil e de auditoria. A correção exigiria um servidor de aplicação entre o aplicativo e o banco.
 - **Senha reversível:** quem tiver a chave e o banco decifra as senhas cadastradas pelo aplicativo.
 - **Chave e senha do banco sem proteção extra:** variável de ambiente e `.env` podem ser lidos por qualquer programa da mesma conta do Windows. Em produção, ficariam em um cofre de chaves.
