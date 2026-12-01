@@ -6,28 +6,70 @@ Central de demandas da Expedite: funcionários registram e acompanham demandas d
 
 ## Como executar
 
-Requisitos: Windows, Visual Studio com .NET Framework 4.7.2 e MySQL 8.0.16 ou superior.
+### Requisitos
 
-1. **Banco de dados.** Com um usuário administrador do MySQL, execute em ordem:
-   - `database/01_criar_banco.sql`
-   - `database/02_usuario_app.sql`, depois de trocar `troque_esta_senha` por uma senha forte (não faça commit dela)
-   - `database/03_triggers.sql` (usa `delimiter`; se der erro, rode pelo cliente `mysql` em linha de comando)
-2. **Senha do banco.** No PowerShell, grave a senha escolhida no passo 1 numa variável de ambiente:
+- Windows 10 ou 11.
+- Visual Studio 2022 ou mais recente, com a carga de trabalho **Desenvolvimento para desktop com .NET** e o pacote de destino do **.NET Framework 4.7.2**.
+- MySQL Server 8.0.16 ou superior, com acesso a um usuário administrador (por exemplo, `root`). O MySQL 8 já vem com TLS ativado, que o aplicativo exige.
+- Acesso a este repositório no GitHub.
+
+### Passo a passo
+
+1. **Baixe o código.** No PowerShell, na pasta onde quer guardar o projeto:
 
    ```
-   setx EXPEDITE_DB_SENHA "a-senha-do-passo-1"
+   git clone https://github.com/NossoSoftwarePI/SoftwarePI.git
+   cd SoftwarePI
    ```
 
-   O `setx` só vale para programas abertos depois dele: feche e abra de novo o Visual Studio.
-3. **Compilação.** Abra `WindowsFormsApp1/WindowsFormsApp1.slnx` e compile a solução (Ctrl+Shift+B). Os pacotes NuGet são restaurados sozinhos e os dois projetos, `WindowsFormsApp1` e `ExpediteCripto`, são compilados.
-4. **Chave de criptografia.** Na pasta raiz do repositório, gere a chave:
+   Todos os comandos a seguir são executados nessa pasta, a raiz do repositório.
+
+2. **Escolha a senha do usuário do aplicativo.** Abra `database/02_usuario_app.sql` e troque `troque_esta_senha` por uma senha forte. Não faça commit do arquivo com a senha real.
+
+3. **Crie o banco.** Rode os três scripts, nesta ordem, com o usuário administrador do MySQL. Cada comando pede a senha do administrador:
+
+   ```
+   & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source database/01_criar_banco.sql"
+   & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source database/02_usuario_app.sql"
+   & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source database/03_triggers.sql"
+   ```
+
+   - `01_criar_banco.sql` cria o banco `expedite`, as tabelas, os setores e os usuários de teste. Se o banco já existir, o script para sem apagar nada.
+   - `02_usuario_app.sql` cria o usuário `expedite_app`, com permissões mínimas e conexão obrigatória em TLS.
+   - `03_triggers.sql` cria as triggers de auditoria, de setor e de status.
+
+   Também dá para rodar pelo MySQL Workbench, abrindo cada arquivo e executando tudo (ícone do raio). Se o `03_triggers.sql` der erro de `delimiter` em outro programa, use a linha de comando acima.
+
+4. **Guarde a senha do banco.** Grave a senha escolhida no passo 2 numa variável de ambiente do Windows:
+
+   ```
+   setx EXPEDITE_DB_SENHA "a-senha-do-passo-2"
+   ```
+
+   O `setx` só vale para programas abertos depois dele. Feche o PowerShell e o Visual Studio, se estiverem abertos, e abra de novo.
+
+5. **Compile.** Abra `WindowsFormsApp1/WindowsFormsApp1.slnx` no Visual Studio e use **Compilar > Compilar Solução** (Ctrl+Shift+B). Os pacotes NuGet (Guna UI2, MySql.Data e BouncyCastle) são baixados sozinhos, e os dois projetos, `WindowsFormsApp1` e `ExpediteCripto`, são compilados.
+
+6. **Gere a chave de criptografia.** Na raiz do repositório:
 
    ```
    .\ExpediteCripto\bin\Debug\net472\ExpediteCripto.exe gerar-chave
    ```
 
-   Crie um arquivo `.env` na raiz (use o `.env.example` como modelo) e cole nele a linha `EXPEDITE_CHAVE_CRIPTO=...` que o comando mostrou. Como alternativa, use `setx EXPEDITE_CHAVE_CRIPTO "..."`. O `.env` está no `.gitignore` e nunca deve ir para o Git. Sem a chave, o login funciona, mas o cadastro de funcionários mostra "A chave de criptografia não está configurada".
-5. **Execução.** Defina `WindowsFormsApp1` como projeto de inicialização e aperte F5. Servidor, porta, banco, usuário e tempo de sessão ficam em `WindowsFormsApp1/App.config`.
+   Copie o `.env.example` para um arquivo `.env`, também na raiz, e substitua a linha `EXPEDITE_CHAVE_CRIPTO=` pela linha completa que o comando mostrou. O `.env` está no `.gitignore` e nunca deve ir para o Git. Guarde esse arquivo: sem a mesma chave, as senhas cifradas já gravadas não podem ser decifradas. Sem chave nenhuma, o login funciona, mas o cadastro de funcionários mostra "A chave de criptografia não está configurada".
+
+7. **Confira a conexão.** O `WindowsFormsApp1/App.config` vem configurado para `localhost`, porta `3306`, banco `expedite` e usuário `expedite_app`. Se o seu MySQL usa outro servidor ou outra porta, ajuste ali.
+
+8. **Execute.** No Visual Studio, clique com o botão direito em `WindowsFormsApp1`, escolha **Definir como Projeto de Inicialização** e aperte F5. Entre com `mateus.orsoni@expedite.local` e a senha `Teste1234`.
+
+### Problemas comuns
+
+| Mensagem | Causa e solução |
+|---|---|
+| "Defina a variável de ambiente EXPEDITE_DB_SENHA..." | O passo 4 não foi feito, ou o Visual Studio foi aberto antes do `setx`. Feche e abra de novo. |
+| "Não foi possível acessar o banco de dados" | Confira se o serviço do MySQL está rodando, se o servidor e a porta do `App.config` estão certos e se a senha do `setx` é a mesma do `02_usuario_app.sql`. |
+| "A chave de criptografia não está configurada" | Falta o `.env` na raiz do repositório (passo 6). |
+| "Can't create database 'expedite'; database exists" | O banco já foi criado antes. Para recriar do zero, descomente a linha `drop database` no início do `01_criar_banco.sql`. Isso apaga todos os dados. |
 
 ## Como usar
 
@@ -110,13 +152,3 @@ Em um sistema real, só o hash seria guardado: a cifra reversível existe aqui a
 | Segredos no código | Senha do banco e chave fora do Git |
 | Alteração de histórico | Log de auditoria e histórico de status não podem ser alterados nem apagados (triggers) |
 | Perda de dados | Demandas excluídas só são marcadas, nunca apagadas |
-
-## Riscos conhecidos
-
-
-- **Acesso direto ao banco:** todos os computadores usam o mesmo usuário do MySQL, com a senha em variável de ambiente. Quem usar essa credencial fora do aplicativo consegue ignorar as regras de setor, de perfil e de auditoria. A correção exigiria um servidor de aplicação entre o aplicativo e o banco.
-- **Senha reversível:** quem tiver a chave e o banco decifra as senhas cadastradas pelo aplicativo.
-- **Chave e senha do banco sem proteção extra:** variável de ambiente e `.env` podem ser lidos por qualquer programa da mesma conta do Windows. Em produção, ficariam em um cofre de chaves.
-- **Certificado do servidor:** a conexão é criptografada, mas o certificado não é validado.
-- **Edição simultânea:** se duas pessoas editam a mesma demanda, vale a última gravação.
-- **Funções ausentes:** não há troca de senha, edição nem desativação de funcionários pela tela.
