@@ -129,7 +129,7 @@ end$$
 
 -- segurança: só um administrador ativo cadastra funcionários. A trigger confere o criado_por
 -- informado, que vem do aplicativo: quem usar a credencial do banco fora dele pode informar o id
--- de um administrador (veja "Acesso direto ao banco" em Riscos conhecidos, no README)
+-- de um administrador. Esse é um limite conhecido do projeto
 
 create trigger trg_funcionarios_valida_insercao
 before insert on funcionarios
