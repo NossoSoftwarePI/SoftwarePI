@@ -6,121 +6,230 @@ Central de demandas da Expedite: funcionários registram e acompanham demandas d
 
 ## Como executar
 
-Este guia leva do zero até o programa aberto, mesmo para quem nunca usou o projeto. Leva cerca de 30 minutos, quase tudo em instalações.
+Este guia leva do zero até o programa funcionando. Não é preciso saber programar: basta seguir os passos **na ordem**, sem pular nenhum. Reserve cerca de 30 minutos, a maior parte em instalações.
 
-### 1. Instale o que é necessário
+**Visão geral:**
+1. Instalar os programas necessários
+2. Baixar o código
+3. Abrir o PowerShell na pasta do projeto
+4. Criar o banco de dados
+5. Guardar a senha do banco no Windows
+6. Compilar o projeto
+7. Criar a chave de criptografia
+8. Executar o programa
 
-Você precisa de um computador com **Windows 10 ou 11** e de três programas gratuitos:
+---
 
-| Programa | Onde baixar | O que escolher na instalação |
+### Passo 1 – Instale os programas necessários
+
+São dois programas, ambos gratuitos:
+
+| Programa | Para que serve | O que fazer na instalação |
 |---|---|---|
-| **Visual Studio Community** (2022 ou mais recente) | https://visualstudio.microsoft.com/pt-br/ | Marque a carga de trabalho **Desenvolvimento para desktop com .NET**. Em **Componentes individuais**, confira se o **Pacote de destino do .NET Framework 4.7.2** está marcado. |
-| **MySQL Server 8** (8.0.16 ou superior) | https://dev.mysql.com/downloads/installer/ | Instale o **MySQL Server** e, se quiser uma tela gráfica, o **MySQL Workbench**. Mantenha a porta **3306**, defina uma senha para o usuário **root** e anote-a. Deixe o MySQL rodando como serviço do Windows. |
-| **Git** (opcional) | https://git-scm.com/download/win | Pode manter as opções padrão. Sem o Git, baixe o código em ZIP (passo 2). |
+| **Visual Studio Community** (2026, ou 2022 atualizado) | Abrir, compilar e executar o projeto | Marque a carga de trabalho **Desenvolvimento para desktop com .NET**. Depois, na aba **Componentes individuais**, pesquise `4.7.2` e marque o componente do **.NET Framework 4.7.2**. |
+| **MySQL Server** (Community, versão 8.0.16 ou mais recente) | Guardar os dados do sistema | Crie uma senha para o usuário **root** e **anote-a**. Mantenha a porta **3306**. Deixe o MySQL configurado para iniciar como **serviço do Windows**. |
 
-O MySQL 8 já vem com conexão criptografada (TLS) ativada, que o aplicativo exige. Não é preciso configurar nada a mais.
+O MySQL já vem com a conexão criptografada (TLS) ligada. O sistema exige essa proteção, e não é preciso configurar nada a mais.
 
-### 2. Baixe o código
+---
 
-Escolha uma das formas:
-- **Com Git:** no PowerShell, na pasta onde quer guardar o projeto:
+### Passo 2 – Baixe o código
 
-  ```
-  git clone https://github.com/NossoSoftwarePI/SoftwarePI.git
-  ```
+1. Na página deste repositório no GitHub, clique no botão verde **Code** e depois em **Download ZIP**.
+2. No Explorador de Arquivos, clique com o botão direito no arquivo baixado e escolha **Extrair Tudo**.
 
-- **Sem Git:** na página do repositório no GitHub, clique em **Code > Download ZIP** e extraia o arquivo.
+O Windows pode criar uma pasta dentro de outra com o mesmo nome (`SoftwarePI-main`). A pasta certa, que este guia chama de **raiz do projeto**, é a que contém o arquivo `README.md` e as pastas `database`, `ExpediteCripto` e `WindowsFormsApp1`.
 
-A pasta `SoftwarePI` criada é a **raiz do projeto**. Para abrir o PowerShell já nela, entre na pasta pelo Explorador de Arquivos, clique com o botão direito num espaço vazio e escolha **Abrir no Terminal**. Todos os comandos a seguir são executados nessa pasta.
+> Quem já usa Git pode clonar o repositório em vez de baixar o ZIP. Nesse caso, a raiz do projeto é a pasta `SoftwarePI`.
 
-### 3. Escolha a senha do aplicativo no banco
+---
 
-O programa não usa o `root`: ele entra no MySQL com um usuário próprio, `expedite_app`, que só tem as permissões necessárias.
+### Passo 3 – Abra o PowerShell na raiz do projeto
 
-Abra `database/02_usuario_app.sql` no Bloco de Notas e troque `troque_esta_senha` por uma senha forte, criada por você. Salve o arquivo e anote a senha. Ela será usada no passo 5. Não envie essa senha para o GitHub.
+Os próximos passos usam comandos, digitados no PowerShell, o terminal do Windows. Para abri-lo já na pasta certa:
 
-### 4. Crie o banco de dados
+1. Abra a raiz do projeto no Explorador de Arquivos.
+2. Clique na barra de endereço (onde aparece o caminho da pasta), apague o texto, digite `powershell` e aperte **Enter**.
 
-Rode os três scripts da pasta `database`, **nesta ordem**. Cada comando pede a senha do `root`, definida na instalação do MySQL:
+Para conferir se está no lugar certo, digite `dir` e aperte **Enter**. A lista deve mostrar `README.md`, `database`, `ExpediteCripto` e `WindowsFormsApp1`.
+
+> **Como usar os comandos deste guia:** copie o comando daqui, clique na janela do PowerShell, cole com **Ctrl+V** e aperte **Enter**. Rode um comando de cada vez.
+
+---
+
+### Passo 4 – Crie o banco de dados
+
+**4.1. Escolha a senha do sistema no banco**
+
+O sistema não entra no MySQL como `root`: ele usa um usuário próprio, `expedite_app`, que só tem as permissões de que precisa. Você vai escolher a senha dele agora.
+
+1. Na raiz do projeto, abra a pasta `database`.
+2. Clique com o botão direito em `02_usuario_app.sql` e escolha **Abrir com > Bloco de Notas**.
+3. Procure a linha:
+
+   ```
+       identified by 'troque_esta_senha'
+   ```
+
+4. Troque só o texto entre as aspas simples por uma senha criada por você. Por exemplo:
+
+   ```
+       identified by 'MinhaSenhaForte2026'
+   ```
+
+5. Salve com **Ctrl+S** e **anote a senha**: ela será usada de novo no passo 5.
+
+Use apenas letras e números, sem espaços e sem aspas: aspas quebram o comando do banco.
+
+**4.2. Rode os scripts do banco**
+
+No PowerShell aberto no passo 3, informe onde o MySQL está instalado:
 
 ```
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source database/01_criar_banco.sql"
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source database/02_usuario_app.sql"
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source database/03_triggers.sql"
+$mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
 ```
 
-Se a sua versão do MySQL for outra, troque `MySQL Server 8.0` no caminho pela pasta que existe em `C:\Program Files\MySQL`.
+Se você instalou outra versão do MySQL, veja o nome certo da pasta com o comando abaixo e troque `MySQL Server 8.0` pelo nome que aparecer (por exemplo, `MySQL Server 8.4`):
+
+```
+dir "C:\Program Files\MySQL"
+```
+
+Agora rode os três comandos abaixo, **um de cada vez e nesta ordem**:
+
+```
+& $mysql -u root -p -e "source database/01_criar_banco.sql"
+```
+
+```
+& $mysql -u root -p -e "source database/02_usuario_app.sql"
+```
+
+```
+& $mysql -u root -p -e "source database/03_triggers.sql"
+```
+
+Cada comando mostra `Enter password:` e pede a senha do `root`, criada no passo 1. Enquanto você digita, nada aparece na tela. Isso é normal. Aperte **Enter** no fim.
+
+Se o comando terminar **sem nenhuma mensagem**, deu certo. Se aparecer uma mensagem começando com `ERROR`, veja a seção [Problemas comuns](#problemas-comuns).
 
 | Script | O que faz |
 |---|---|
-| `01_criar_banco.sql` | Cria o banco `expedite`, as tabelas, os setores e os usuários de teste. Se o banco já existir, para sem apagar nada. |
-| `02_usuario_app.sql` | Cria o usuário `expedite_app`, com permissões mínimas e conexão obrigatória em TLS. |
-| `03_triggers.sql` | Cria as regras do banco: auditoria, isolamento de setores e ordem dos status. |
+| `01_criar_banco.sql` | Cria o banco `expedite`, as tabelas, os setores, os usuários de teste e algumas demandas de exemplo. |
+| `02_usuario_app.sql` | Cria o usuário `expedite_app`, com permissões mínimas e conexão criptografada obrigatória. |
+| `03_triggers.sql` | Cria as regras automáticas do banco: auditoria, separação por setor e ordem dos status. |
 
-**Pelo MySQL Workbench:** conecte com o `root`, abra cada arquivo em **File > Open SQL Script** e execute tudo com o ícone do raio, na mesma ordem.
+> A linha do `$mysql` vale só enquanto essa janela do PowerShell estiver aberta. Se fechar a janela e precisar rodar os scripts de novo, rode essa linha primeiro.
 
-### 5. Guarde a senha do aplicativo no Windows
+---
 
-O programa lê a senha do banco de uma variável de ambiente, para que ela nunca fique no código. No PowerShell, use a senha do passo 3:
+### Passo 5 – Guarde a senha do banco no Windows
+
+O sistema lê a senha do banco de uma **variável de ambiente** do Windows. Assim, a senha nunca fica gravada no código.
+
+No PowerShell, rode o comando abaixo, trocando `MinhaSenhaForte2026` pela senha que você escolheu no passo 4.1:
 
 ```
-setx EXPEDITE_DB_SENHA "a-senha-do-passo-3"
+setx EXPEDITE_DB_SENHA "MinhaSenhaForte2026"
 ```
 
-Outra forma: pesquise **"variáveis de ambiente"** no menu Iniciar, abra **Editar as variáveis de ambiente para sua conta** e crie a variável `EXPEDITE_DB_SENHA` com a senha.
+Deve aparecer uma mensagem de êxito.
 
-A variável só vale para programas abertos depois dela. Feche o PowerShell e o Visual Studio, se estiverem abertos, e abra de novo.
+**Importante:** a variável só vale para programas abertos **depois** desse comando. Feche o PowerShell (e o Visual Studio, se estiver aberto) e abra o PowerShell de novo, como no passo 3.
 
-### 6. Compile o projeto
+---
+
+### Passo 6 – Compile o projeto
 
 1. Abra o Visual Studio e escolha **Abrir um projeto ou uma solução**.
-2. Selecione `WindowsFormsApp1/WindowsFormsApp1.slnx`.
-3. Use **Compilar > Compilar Solução** (Ctrl+Shift+B).
+2. Vá até a raiz do projeto, entre na pasta `WindowsFormsApp1` e abra o arquivo `WindowsFormsApp1.slnx`.
+3. No menu, clique em **Compilar > Compilar Solução** (atalho **Ctrl+Shift+B**).
+4. Espere terminar. Na janela **Saída**, a última linha deve indicar **2** projetos com êxito e **0** com falha.
 
-Na primeira vez, o Visual Studio baixa sozinho as bibliotecas do projeto (Guna UI2, MySql.Data e BouncyCastle), então é preciso estar conectado à internet. A compilação gera dois programas: o aplicativo `WindowsFormsApp1` e a ferramenta `ExpediteCripto`.
+Na primeira vez, o Visual Studio baixa sozinho as bibliotecas do projeto (Guna UI2, MySql.Data e BouncyCastle). Por isso, é preciso estar conectado à internet.
 
-### 7. Gere a chave de criptografia
+A compilação gera dois programas: o sistema (`WindowsFormsApp1`) e a ferramenta de criptografia (`ExpediteCripto`), usada no próximo passo.
 
-As senhas dos funcionários cadastrados pelo programa são cifradas com uma chave que fica só no seu computador. Na raiz do projeto, gere uma chave nova:
+---
+
+### Passo 7 – Crie a chave de criptografia
+
+Quando um administrador cadastra um funcionário, a senha dele é cifrada com uma chave que fica **só no seu computador**, num arquivo chamado `.env`, na raiz do projeto.
+
+No PowerShell aberto na raiz, rode os dois comandos abaixo, um de cada vez:
 
 ```
-.\ExpediteCripto\bin\Debug\net472\ExpediteCripto.exe gerar-chave
+$linha = .\ExpediteCripto\bin\Debug\net472\ExpediteCripto.exe gerar-chave | Select-String '^EXPEDITE_CHAVE_CRIPTO='
 ```
 
-O comando mostra uma linha começando com `EXPEDITE_CHAVE_CRIPTO=`. Depois:
-1. Faça uma cópia do arquivo `.env.example` e renomeie a cópia para `.env`, na mesma pasta.
-2. Abra o `.env` no Bloco de Notas e troque a linha `EXPEDITE_CHAVE_CRIPTO=` pela linha completa que o comando mostrou.
-3. Salve.
+```
+Set-Content .env $linha.Line
+```
 
-Guarde o `.env`: sem a mesma chave, as senhas cifradas já gravadas não podem ser decifradas. Ele nunca deve ir para o GitHub (já está no `.gitignore`).
+O primeiro gera uma chave aleatória, e o segundo grava essa chave no arquivo `.env`. Para conferir, rode `Get-Content .env`: deve aparecer uma linha começando com `EXPEDITE_CHAVE_CRIPTO=`, seguida de letras e números.
 
-### 8. Confira a conexão
+**Cuidados com a chave:**
+- **Rode este passo uma vez só.** Uma chave nova não abre as senhas cifradas com a chave anterior.
+- **Guarde o arquivo `.env`.** Para usar o sistema em outro computador com o mesmo banco, copie o mesmo `.env` para lá.
+- **Nunca envie o `.env` para o GitHub.** O projeto já está configurado para ignorá-lo.
 
-O arquivo `WindowsFormsApp1/App.config` vem pronto para um MySQL no mesmo computador: servidor `localhost`, porta `3306`, banco `expedite` e usuário `expedite_app`. Só altere se o seu MySQL estiver em outro computador ou em outra porta.
+---
 
-### 9. Execute
+### Passo 8 – Execute o programa
 
-1. No Visual Studio, no **Gerenciador de Soluções**, clique com o botão direito em `WindowsFormsApp1` e escolha **Definir como Projeto de Inicialização**.
-2. Aperte **F5**.
-3. Na tela de login, entre com `mateus.orsoni@expedite.local` e a senha `Teste1234`. Esse usuário é administrador e vê todas as telas.
+O sistema procura o MySQL no próprio computador, na porta `3306`. Se o seu MySQL estiver em outro computador ou em outra porta, ajuste o arquivo `WindowsFormsApp1/App.config` antes de executar.
 
-Pronto: a tela principal mostra as demandas de exemplo. A seção [Como usar](#como-usar) explica cada botão.
+1. No Visual Studio, no painel **Gerenciador de Soluções**, clique com o botão direito em `WindowsFormsApp1` e escolha **Definir como Projeto de Inicialização**.
+2. Aperte **F5** (ou clique no botão verde **Iniciar**).
+3. Na tela de login, entre com o e-mail `mateus.orsoni@expedite.local` e a senha `Teste1234`.
+
+**Pronto!** A tela principal mostra as demandas de exemplo. Os outros usuários de teste estão na seção **Usuários de teste**, logo abaixo, e a seção **Como usar** explica cada botão.
+
+---
 
 ### Problemas comuns
 
+**Ao rodar os comandos:**
+
 | O que aparece | O que fazer |
 |---|---|
-| "Defina a variável de ambiente EXPEDITE_DB_SENHA..." | Faça o passo 5. Se já fez, feche e abra o Visual Studio de novo. |
-| "Não foi possível acessar o banco de dados" | Confira se o serviço do MySQL está rodando (pesquise **Serviços** no menu Iniciar e procure **MySQL80**), se o `App.config` está certo e se a senha do passo 5 é a mesma do passo 3. |
+| `O termo '...mysql.exe' não é reconhecido` | O caminho do MySQL está errado. Refaça a linha do `$mysql` (passo 4.2) com o nome da pasta que aparece no `dir "C:\Program Files\MySQL"`. |
+| `Failed to open file 'database/...', error: 2` | O PowerShell não está na raiz do projeto. Abra-o de novo como no passo 3 e confira com `dir`. |
+| `ERROR 1045 ... Access denied for user 'root'` | A senha do `root` está errada. Use a senha criada na instalação do MySQL. |
+| `ERROR 2003 ... Can't connect to MySQL server` | O MySQL está parado. Pesquise **Serviços** no menu Iniciar, procure o serviço que começa com **MySQL**, clique com o botão direito e escolha **Iniciar**. |
+| `Can't create database 'expedite'; database exists` | O banco já foi criado antes. Para recriar do zero, abra o `01_criar_banco.sql`, apague o `--` do começo da linha `drop database if exists expedite;`, salve e rode os três scripts de novo. **Isso apaga todos os dados do sistema.** |
+| `O termo '.\ExpediteCripto\...' não é reconhecido` | A compilação (passo 6) ainda não foi feita, ou o PowerShell não está na raiz do projeto. |
+
+**No Visual Studio:**
+
+| O que aparece | O que fazer |
+|---|---|
+| O arquivo `.slnx` não abre | O Visual Studio está desatualizado. Abra o **Visual Studio Installer** e clique em **Atualizar**. Se não for possível atualizar, abra o arquivo `WindowsFormsApp1/WindowsFormsApp1.csproj` no lugar do `.slnx` e, no PowerShell, compile a ferramenta com `dotnet build ExpediteCripto\ExpediteCripto.csproj`. |
+| Aviso de que o .NET Framework 4.7.2 não foi encontrado | Abra o **Visual Studio Installer**, clique em **Modificar**, vá em **Componentes individuais**, pesquise `4.7.2`, marque o componente do .NET Framework 4.7.2 e instale. |
+
+**Ao usar o programa:**
+
+| O que aparece | O que fazer |
+|---|---|
+| "Defina a variável de ambiente EXPEDITE_DB_SENHA..." | Faça o passo 5. Se já fez, feche o Visual Studio e abra de novo. |
+| "Não foi possível acessar o banco de dados" | Confira se o MySQL está rodando (veja o `ERROR 2003` acima) e se a senha do passo 5 é igual à do passo 4.1. Se o MySQL estiver em outro computador ou porta, confira o `App.config`. |
 | "A chave de criptografia não está configurada" | Falta o arquivo `.env` na raiz do projeto (passo 7). O login funciona sem ele, mas o cadastro de funcionários não. |
-| "E-mail ou senha inválidos, ou conta bloqueada" | Confira o e-mail e a senha `Teste1234`. Depois de 5 erros seguidos, espere 1 minuto. |
-| O PowerShell diz que não encontrou o `mysql.exe` | O caminho do passo 4 é diferente no seu computador. Procure a pasta `bin` dentro de `C:\Program Files\MySQL`. |
-| "Can't create database 'expedite'; database exists" | O banco já foi criado antes. Para recriar do zero, apague o `--` da linha `drop database` no início do `01_criar_banco.sql` e rode os três scripts de novo. Isso apaga todos os dados. |
-| O Visual Studio não encontra o .NET Framework 4.7.2 | Abra o **Visual Studio Installer**, clique em **Modificar** e marque o **Pacote de destino do .NET Framework 4.7.2**. |
+| "E-mail ou senha inválidos, ou conta bloqueada" | Confira o e-mail e a senha `Teste1234`. Depois de 5 erros seguidos, a conta fica bloqueada por 1 minuto. |
+
+## Usuários de teste
+
+Senha padrão de todos: `Teste1234`.
+
+| E-mail | Setor | Perfil |
+|---|---|---|
+| `mateus.orsoni@expedite.local` | TI | Administrador |
+| `rafael.fazzi@expedite.local` | Comercial | Administrador |
+| `andrews.matsubara@expedite.local` | TI | Funcionário |
+| `joao.santos@expedite.local` | Comercial | Funcionário |
 
 ## Como usar
 
-**Entrar.** Informe e-mail e senha de um dos usuários de teste abaixo. Depois de 5 senhas erradas seguidas, a conta fica bloqueada por 1 minuto.
+**Entrar.** Informe e-mail e senha de um dos usuários de teste acima. Depois de 5 senhas erradas seguidas, a conta fica bloqueada por 1 minuto.
 
 **Tela principal.** Mostra as demandas do seu setor. Um administrador vê as demandas de todos os setores, com a coluna Setor.
 - **Nova Demanda:** abre o formulário com assunto, descrição, dados do cliente (nome, e-mail, telefone com DDD), orçamento e prazo. Toda demanda nova entra como **Na Fila**, e o prazo não pode estar no passado.
@@ -135,17 +244,6 @@ Pronto: a tela principal mostra as demandas de exemplo. A seção [Como usar](#c
 - Funcionários só criam, editam e excluem demandas do próprio setor; só administradores mudam uma demanda de setor.
 - Demandas excluídas somem da tabela, mas continuam no banco, marcadas como excluídas.
 - Depois de 15 minutos sem uso, o programa fecha as janelas abertas e volta para o login. Para demonstrar, mude `SessaoMinutosInatividade` para `1` no `App.config`.
-
-## Usuários de teste
-
-Senha padrão de todos: `Teste1234`.
-
-| E-mail | Setor | Perfil |
-|---|---|---|
-| `mateus.orsoni@expedite.local` | TI | Administrador |
-| `rafael.fazzi@expedite.local` | Comercial | Administrador |
-| `andrews.matsubara@expedite.local` | TI | Funcionário |
-| `joao.santos@expedite.local` | Comercial | Funcionário |
 
 ## Estrutura
 
