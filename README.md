@@ -22,12 +22,13 @@ Este guia leva do zero até o programa funcionando. Não é preciso saber progra
 
 ### Passo 1 – Instale os programas necessários
 
-São dois programas, ambos gratuitos:
+São três programas, todos gratuitos:
 
 | Programa | Para que serve | O que fazer na instalação |
 |---|---|---|
 | **Visual Studio Community** (2026, ou 2022 atualizado) | Abrir, compilar e executar o projeto | Marque a carga de trabalho **Desenvolvimento para desktop com .NET**. Depois, na aba **Componentes individuais**, pesquise `4.7.2` e marque o componente do **.NET Framework 4.7.2**. |
 | **MySQL Server** (Community, versão 8.0.16 ou mais recente) | Guardar os dados do sistema | Crie uma senha para o usuário **root** e **anote-a**. Mantenha a porta **3306**. Deixe o MySQL configurado para iniciar como **serviço do Windows**. |
+| **MySQL Workbench** | Abrir o banco de dados numa tela, sem usar o terminal | Mantenha as opções padrão. |
 
 O MySQL já vem com a conexão criptografada (TLS) ligada. O sistema exige essa proteção, e não é preciso configurar nada a mais.
 
@@ -46,7 +47,7 @@ O Windows pode criar uma pasta dentro de outra com o mesmo nome (`SoftwarePI-mai
 
 ### Passo 3 – Abra o PowerShell na raiz do projeto
 
-Os próximos passos usam comandos, digitados no PowerShell, o terminal do Windows. Para abri-lo já na pasta certa:
+Os passos 5 e 7 usam comandos, digitados no PowerShell, o terminal do Windows. Para abri-lo já na pasta certa:
 
 1. Abra a raiz do projeto no Explorador de Arquivos.
 2. Clique na barra de endereço (onde aparece o caminho da pasta), apague o texto, digite `powershell` e aperte **Enter**.
@@ -59,59 +60,60 @@ Para conferir se está no lugar certo, digite `dir` e aperte **Enter**. A lista 
 
 ### Passo 4 – Crie o banco de dados
 
-**4.1. Escolha a senha do sistema no banco**
+Este passo é feito todo dentro do **MySQL Workbench**, sem usar o terminal.
 
-O sistema não entra no MySQL como `root`: ele usa um usuário próprio, `expedite_app`, que só tem as permissões de que precisa. Você vai escolher a senha dele agora.
+**4.1. Entre no MySQL**
 
-1. Na raiz do projeto, abra a pasta `database`.
-2. Clique com o botão direito em `02_usuario_app.sql` e escolha **Abrir com > Bloco de Notas**.
-3. Procure a linha:
+1. Abra o **MySQL Workbench** pelo menu Iniciar.
+2. Na tela inicial, em **MySQL Connections**, clique duas vezes na conexão do seu computador (geralmente **Local instance MySQL80**).
+3. Digite a senha do `root`, criada no passo 1, e clique em **OK**.
+
+> **Não apareceu nenhuma conexão?** Clique no **+** ao lado de **MySQL Connections**. Preencha **Connection Name** com `Expedite`, **Hostname** com `127.0.0.1`, **Port** com `3306` e **Username** com `root`. Clique em **OK** e abra a conexão criada.
+
+**4.2. Crie o banco e as tabelas**
+
+1. No menu, clique em **File > Open SQL Script**.
+2. Vá até a raiz do projeto, entre na pasta `database` e abra `01_criar_banco.sql`.
+3. Clique no **primeiro ícone de raio**, acima do texto, sem deixar nada selecionado. Ele executa o arquivo inteiro.
+4. Olhe o painel **Output**, embaixo. Ícones verdes significam que deu certo. Um ícone vermelho é erro: veja a seção [Problemas comuns](#problemas-comuns).
+
+**4.3. Crie o usuário do sistema**
+
+O sistema não entra no MySQL como `root`. Ele usa um usuário próprio, `expedite_app`, que só tem as permissões de que precisa.
+
+1. Em **File > Open SQL Script**, abra `02_usuario_app.sql`.
+2. Procure a linha:
 
    ```
        identified by 'troque_esta_senha'
    ```
 
-4. Troque só o texto entre as aspas simples por uma senha criada por você. Por exemplo:
+3. Troque só o texto entre as aspas simples por uma senha criada por você. Use apenas letras e números, sem espaços e sem aspas. Por exemplo:
 
    ```
        identified by 'MinhaSenhaForte2026'
    ```
 
-5. Salve com **Ctrl+S** e **anote a senha**: ela será usada de novo no passo 5.
+4. **Anote a senha**: ela será usada de novo no passo 5.
+5. Clique no primeiro ícone de raio e confira o painel **Output**.
 
-Use apenas letras e números, sem espaços e sem aspas: aspas quebram o comando do banco.
+Não envie o arquivo com a sua senha para o GitHub.
 
-**4.2. Rode os scripts do banco**
+**4.4. Crie as regras automáticas (triggers)**
 
-No PowerShell aberto no passo 3, informe onde o MySQL está instalado:
+1. Em **File > Open SQL Script**, abra `03_triggers.sql`.
+2. Clique no primeiro ícone de raio e confira o painel **Output**. Na primeira vez, avisos amarelos nas linhas `drop trigger` são normais.
 
-```
-$mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
-```
+**4.5. Veja o banco pronto**
 
-Se você instalou outra versão do MySQL, veja o nome certo da pasta com o comando abaixo e troque `MySQL Server 8.0` pelo nome que aparecer (por exemplo, `MySQL Server 8.4`):
+1. No painel da esquerda, clique na aba **Schemas** e depois no ícone de **atualizar** (duas setas).
+2. Abra **expedite > Tables**. Devem aparecer 5 tabelas: `demandas`, `funcionarios`, `historico_status`, `logs_auditoria` e `setores`.
+3. Para ver os dados de uma tabela, clique nela com o botão direito e escolha **Select Rows**.
+4. Para fazer uma consulta, clique em **File > New Query Tab**, digite o comando abaixo e clique no raio:
 
-```
-dir "C:\Program Files\MySQL"
-```
-
-Agora rode os três comandos abaixo, **um de cada vez e nesta ordem**:
-
-```
-& $mysql -u root -p -e "source database/01_criar_banco.sql"
-```
-
-```
-& $mysql -u root -p -e "source database/02_usuario_app.sql"
-```
-
-```
-& $mysql -u root -p -e "source database/03_triggers.sql"
-```
-
-Cada comando mostra `Enter password:` e pede a senha do `root`, criada no passo 1. Enquanto você digita, nada aparece na tela. Isso é normal. Aperte **Enter** no fim.
-
-Se o comando terminar **sem nenhuma mensagem**, deu certo. Se aparecer uma mensagem começando com `ERROR`, veja a seção [Problemas comuns](#problemas-comuns).
+   ```
+   select * from expedite.funcionarios;
+   ```
 
 | Script | O que faz |
 |---|---|
@@ -119,15 +121,13 @@ Se o comando terminar **sem nenhuma mensagem**, deu certo. Se aparecer uma mensa
 | `02_usuario_app.sql` | Cria o usuário `expedite_app`, com permissões mínimas e conexão criptografada obrigatória. |
 | `03_triggers.sql` | Cria as regras automáticas do banco: auditoria, separação por setor e ordem dos status. |
 
-> A linha do `$mysql` vale só enquanto essa janela do PowerShell estiver aberta. Se fechar a janela e precisar rodar os scripts de novo, rode essa linha primeiro.
-
 ---
 
 ### Passo 5 – Guarde a senha do banco no Windows
 
 O sistema lê a senha do banco de uma **variável de ambiente** do Windows. Assim, a senha nunca fica gravada no código.
 
-No PowerShell, rode o comando abaixo, trocando `MinhaSenhaForte2026` pela senha que você escolheu no passo 4.1:
+No PowerShell, rode o comando abaixo, trocando `MinhaSenhaForte2026` pela senha que você escolheu no passo 4.3:
 
 ```
 setx EXPEDITE_DB_SENHA "MinhaSenhaForte2026"
@@ -189,15 +189,19 @@ O sistema procura o MySQL no próprio computador, na porta `3306`. Se o seu MySQ
 
 ### Problemas comuns
 
-**Ao rodar os comandos:**
+**No MySQL Workbench:**
 
 | O que aparece | O que fazer |
 |---|---|
-| `O termo '...mysql.exe' não é reconhecido` | O caminho do MySQL está errado. Refaça a linha do `$mysql` (passo 4.2) com o nome da pasta que aparece no `dir "C:\Program Files\MySQL"`. |
-| `Failed to open file 'database\...', error: 2` | O PowerShell não está na raiz do projeto. Abra-o de novo como no passo 3 e confira com `dir`. |
-| `ERROR 1045 ... Access denied for user 'root'` | A senha do `root` está errada. Use a senha criada na instalação do MySQL. |
-| `ERROR 2003 ... Can't connect to MySQL server` | O MySQL está parado. Pesquise **Serviços** no menu Iniciar, procure o serviço que começa com **MySQL**, clique com o botão direito e escolha **Iniciar**. |
-| `Can't create database 'expedite'; database exists` | O banco já foi criado antes. Para recriar do zero, abra o `01_criar_banco.sql`, apague o `--` do começo da linha `drop database if exists expedite;`, salve e rode os três scripts de novo. **Isso apaga todos os dados do sistema.** |
+| `Access denied for user 'root'` | A senha do `root` está errada. Use a senha criada na instalação do MySQL. |
+| `Unable to connect` ou `Can't connect to MySQL server` | O MySQL está parado. Pesquise **Serviços** no menu Iniciar, procure o serviço que começa com **MySQL**, clique com o botão direito e escolha **Iniciar**. |
+| `Can't create database 'expedite'; database exists` | O banco já foi criado antes. Para recriar do zero, abra o `01_criar_banco.sql`, apague o `--` do começo da linha `drop database if exists expedite;` e rode os três scripts de novo. **Isso apaga todos os dados do sistema.** |
+| A senha nova do `expedite_app` não funciona | Se o usuário já existia, o script não muda a senha dele. Numa nova consulta, rode `alter user 'expedite_app'@'localhost' identified by 'SuaSenha';`, com a mesma senha do passo 5. |
+
+**Ao rodar os comandos no PowerShell:**
+
+| O que aparece | O que fazer |
+|---|---|
 | `O termo '.\ExpediteCripto\...' não é reconhecido` | A compilação (passo 6) ainda não foi feita, ou o PowerShell não está na raiz do projeto. |
 
 **No Visual Studio:**
@@ -212,7 +216,7 @@ O sistema procura o MySQL no próprio computador, na porta `3306`. Se o seu MySQ
 | O que aparece | O que fazer |
 |---|---|
 | "Defina a variável de ambiente EXPEDITE_DB_SENHA..." | Faça o passo 5. Se já fez, feche o Visual Studio e abra de novo. |
-| "Não foi possível acessar o banco de dados" | Confira se o MySQL está rodando (veja o `ERROR 2003` acima) e se a senha do passo 5 é igual à do passo 4.1. Se o MySQL estiver em outro computador ou porta, confira o `App.config`. |
+| "Não foi possível acessar o banco de dados" | Confira se o MySQL está rodando (veja o item do MySQL parado, acima) e se a senha do passo 5 é igual à do passo 4.3. Se o MySQL estiver em outro computador ou porta, confira o `App.config`. |
 | "A chave de criptografia não está configurada" | Falta o arquivo `.env` na raiz do projeto (passo 7). O login funciona sem ele, mas o cadastro de funcionários não. |
 | "E-mail ou senha inválidos, ou conta bloqueada" | Confira o e-mail e a senha `Teste1234`. Depois de 5 erros seguidos, a conta fica bloqueada por 1 minuto. |
 
@@ -271,7 +275,7 @@ Ao cadastrar um funcionário, o aplicativo transforma a senha **antes** de envi�
 
 **Demonstração:**
 1. Entre como `mateus.orsoni@expedite.local` e cadastre um funcionário em **Novo Funcionário**.
-2. No MySQL, rode `select * from expedite.funcionarios;` e mostre que `senha_hash` e `senha_cifrada` estão ilegíveis.
+2. No MySQL Workbench, abra uma nova consulta (**File > New Query Tab**), rode `select * from expedite.funcionarios;` e mostre que `senha_hash` e `senha_cifrada` estão ilegíveis.
 3. Copie o valor de `senha_cifrada` e decifre, na raiz do repositório:
 
    ```
