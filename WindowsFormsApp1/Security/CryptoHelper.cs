@@ -12,7 +12,7 @@ namespace WindowsFormsApp1.Security
     public static class CryptoHelper
     {
         /// <summary>Valor recomendado pela OWASP para PBKDF2-HMAC-SHA512. Fica gravado por usuário, para poder subir no futuro.</summary>
-        public const int Iteracoes = 210000;
+        public const int Iteracoes = 220000;
 
         private const int TamanhoSalt = 16;
         private const int TamanhoHash = 32;

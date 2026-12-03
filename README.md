@@ -266,7 +266,7 @@ Ao cadastrar um funcionário, o aplicativo transforma a senha **antes** de envi�
 
 | Coluna | Algoritmo | Reversível? | Uso |
 |---|---|---|---|
-| `senha_hash` | PBKDF2-HMAC-SHA512, 210.000 iterações, salt aleatório | Não | Login |
+| `senha_hash` | PBKDF2-HMAC-SHA512, 220.000 iterações, salt aleatório | Não | Login |
 | `senha_cifrada` | AES-256-GCM (BouncyCastle), nonce aleatório | Sim, com a chave | Demonstração |
 
 - A mesma senha gera um valor cifrado diferente a cada cadastro.

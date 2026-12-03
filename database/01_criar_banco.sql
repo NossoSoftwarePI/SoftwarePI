@@ -28,7 +28,7 @@ create table funcionarios (
     -- login: pbkdf2-hmac-sha512 da senha com o salt, em hexadecimal (não pode ser revertido)
     senha_hash        char(64)         not null,
     senha_salt        char(32)         not null,
-    senha_iteracoes   int unsigned     not null default 210000,
+    senha_iteracoes   int unsigned     not null default 220000,
     -- demonstração: aes-256-gcm da senha, no formato v1.base64(nonce + cifra + tag) (reversível com a chave)
     senha_cifrada     varchar(512)     null,
     cargo             varchar(80)      not null,
@@ -109,10 +109,10 @@ insert into setores (id, nome) values
     (2, 'Comercial');
 
 insert into funcionarios (id, setor_id, nome, email, senha_hash, senha_salt, cargo, is_admin) values
-    (1, 1, 'Mateus Orsoni',     'mateus.orsoni@expedite.local',     '24fcbcfae0e2fe06ac6fc5d7ebcf87d4b37dfc61a204b3ddd4aff5bf97cfad15', '2ef7d0e947bbb9bd691c5141fee1d2f1', 'Sócio e Desenvolvedor',     true),
-    (2, 2, 'Rafael Fazzi',      'rafael.fazzi@expedite.local',      '1abae5fbad0346bc524fe236e3821d9277fd8704ef33d2d82458dd1aab822c84', '425be137b250b852d8238717ed18f9ad', 'Sócio e Piloto',            true),
-    (3, 1, 'Andrews Matsubara', 'andrews.matsubara@expedite.local', '43af2c282ba1a393977a5d650b51e306062ec1a1f8a3e5cdd0cbd5348b2a9388', '31d39646abf8fc347f62b0f8529fa675', 'Desenvolvedor de Sistemas', false),
-    (4, 2, 'João Vitor Santos', 'joao.santos@expedite.local',       '929d337482d46409ae59a658e85f61d005445fe33f928deb14bc71f44ee953de', 'c3c4e9a1533ddc8ecfa5fb0e7d2036bf', 'Atendimento ao Público',    false);
+    (1, 1, 'Mateus Orsoni',     'mateus.orsoni@expedite.local',     '2c02d942c6d432ab7768dde5e1d2a908a3c2b090a62c971d30c855a04f06da70', '2ef7d0e947bbb9bd691c5141fee1d2f1', 'Sócio e Desenvolvedor',     true),
+    (2, 2, 'Rafael Fazzi',      'rafael.fazzi@expedite.local',      '22e08cc7db2296be1b7ed65fb35aa2373b1c6d25d2c9f4c4fb08f20839056e15', '425be137b250b852d8238717ed18f9ad', 'Sócio e Piloto',            true),
+    (3, 1, 'Andrews Matsubara', 'andrews.matsubara@expedite.local', 'a2b3067b503a6d08d2422dc20823de277f0860f25b0f9a4b1fbde57050aba41d', '31d39646abf8fc347f62b0f8529fa675', 'Desenvolvedor de Sistemas', false),
+    (4, 2, 'João Vitor Santos', 'joao.santos@expedite.local',       '882d8c49d598733d82d3ef37671e4e08313676fd0947a435b7de3e7b159f8af1', 'c3c4e9a1533ddc8ecfa5fb0e7d2036bf', 'Atendimento ao Público',    false);
 
 insert into demandas
     (setor_id, titulo, descricao, cliente, email_cliente, telefone_cliente, orcamento, prazo, status, criado_por, alterado_por)
