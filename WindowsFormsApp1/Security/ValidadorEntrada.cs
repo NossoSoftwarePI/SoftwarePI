@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -12,13 +13,30 @@ namespace WindowsFormsApp1.Security
         public const int TamanhoMinimoSenha = 8;
         public const int TamanhoMaximoSenha = 64;
 
-        private static readonly Regex FormatoEmail = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.CultureInvariant);
+        /// <summary>Tempo máximo de cada regex: um texto malicioso não consegue travar a tela.</summary>
+        public static readonly TimeSpan LimiteRegex = TimeSpan.FromMilliseconds(250);
+
+        private static readonly Regex FormatoEmail = new Regex(
+            @"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.CultureInvariant, LimiteRegex);
 
         public static bool EmailValido(string email)
         {
             return !string.IsNullOrEmpty(email)
                 && email.Length <= TamanhoMaximoEmail
-                && FormatoEmail.IsMatch(email);
+                && CombinaComFormato(FormatoEmail, email);
+        }
+
+        /// <summary>Recusa o texto se a regex passar do tempo limite, em vez de gerar erro.</summary>
+        public static bool CombinaComFormato(Regex formato, string texto)
+        {
+            try
+            {
+                return formato.IsMatch(texto);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return false;
+            }
         }
 
         /// <summary>Retorna null se a senha for aceita, ou o motivo da recusa.</summary>

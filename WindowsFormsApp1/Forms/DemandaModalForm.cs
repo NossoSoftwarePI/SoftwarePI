@@ -15,7 +15,8 @@ namespace WindowsFormsApp1.Forms
         private static readonly CultureInfo Brasil = CultureInfo.GetCultureInfo("pt-BR");
 
         // Aceita 1500, 1500,50 e 1.500,50; recusa 1500.50, que o padrão brasileiro leria como 150050
-        private static readonly Regex FormatoValor = new Regex(@"^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$");
+        private static readonly Regex FormatoValor = new Regex(
+            @"^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$", RegexOptions.None, ValidadorEntrada.LimiteRegex);
 
         private readonly int? _demandaId;
         private Demanda _demanda;
@@ -147,7 +148,7 @@ namespace WindowsFormsApp1.Forms
         {
             string valor = txtOrcamento.Text.Replace("R$", string.Empty).Trim();
             decimal orcamento;
-            if (!FormatoValor.IsMatch(valor) || !decimal.TryParse(valor, NumberStyles.Number, Brasil, out orcamento))
+            if (!ValidadorEntrada.CombinaComFormato(FormatoValor, valor) || !decimal.TryParse(valor, NumberStyles.Number, Brasil, out orcamento))
             {
                 throw new ArgumentException("Informe o orçamento, por exemplo 1.500,00.");
             }
